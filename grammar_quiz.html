@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>중학 영어 문법 퀴즈 - so that / so ~ that</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-between selection:bg-indigo-100">
+
+  <!-- Header -->
+  <header class="bg-indigo-600 text-white sticky top-0 z-10 shadow-md">
+    <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid font-bold text-xl fa-book-open"></i>
+        <h1 class="text-lg font-bold">5과 문법 포인트 퀴즈</h1>
+      </div>
+      <span class="text-xs bg-indigo-800 text-indigo-100 px-2.5 py-1 rounded-full font-medium">so that / so~that</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-md mx-auto w-full px-4 py-6 flex-grow flex flex-col justify-center">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold shadow-inner">
+          ✍️
+        </div>
+        <h2 class="text-xl font-bold text-slate-800">소통 및 결과 표현 점검</h2>
+        <p class="text-sm text-slate-500">so that / so ~ that 핵심 문법 10문항</p>
+      </div>
+
+      <!-- User Info Input Box -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+        <h3 class="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center">
+          <i class="fa-solid fa-user-pen mr-1.5 text-indigo-600"></i> 학생 정보 입력
+        </h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">학번 (예: 30101)</label>
+            <input type="text" id="student-id" placeholder="학번 입력" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">이름</label>
+            <input type="text" id="student-name" placeholder="이름 입력" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-indigo-50/70 p-4 rounded-xl text-left text-xs text-indigo-900 space-y-1.5 border border-indigo-100">
+        <div class="flex items-center font-semibold text-indigo-700">
+          <i class="fa-solid fa-circle-info mr-1.5"></i> 문제 구성 안내
+        </div>
+        <p>• <strong>객관식 7문항</strong>: 의미 구별, 시제 일치, 어법 고르기 (각 10점)</p>
+        <p>• <strong>서술형/단답형 3문항</strong>: 영작 및 빈칸 완성 (각 10점)</p>
+      </div>
+
+      <button onclick="validateAndStart()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-lg shadow-indigo-200 transition-all text-base flex items-center justify-center space-x-2">
+        <span>퀴즈 시작하기</span>
+        <i class="fa-solid fa-arrow-right text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden space-y-4">
+      
+      <!-- Progress Bar & Status -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-center text-xs font-semibold text-slate-500 mb-2">
+          <span id="question-type-badge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">객관식</span>
+          <span><strong id="current-q-num" class="text-indigo-600 text-sm">1</strong> / 10</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+          <div id="progress-bar" class="bg-indigo-600 h-full w-10 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+        <h3 id="question-text" class="text-base font-bold text-slate-800 leading-relaxed">
+          <!-- Question text inserted dynamically -->
+        </h3>
+
+        <!-- Sub Context / Code / Passage if applicable -->
+        <div id="passage-box" class="hidden bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 leading-relaxed whitespace-pre-line">
+        </div>
+
+        <!-- Answer Area -->
+        <!-- Multiple Choice Container -->
+        <div id="mcq-options" class="space-y-2.5 pt-1">
+          <!-- Option buttons inserted dynamically -->
+        </div>
+
+        <!-- Short Answer Input Container -->
+        <div id="short-answer-container" class="hidden space-y-3 pt-1">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">정답 입력 (영문/단어)</label>
+            <input type="text" id="short-answer-input" placeholder="정답을 입력하세요" onkeydown="if(event.key==='Enter') submitShortAnswer()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white text-base font-medium transition-all" autocomplete="off">
+          </div>
+          <button id="short-answer-btn" onclick="submitShortAnswer()" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 active:scale-[0.98] transition-all">
+            정답 제출하기
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Feedback / Explanation Box -->
+      <div id="explanation-box" class="hidden bg-white p-4 rounded-xl border shadow-sm space-y-2">
+        <div id="feedback-header" class="flex items-center font-bold text-sm">
+          <!-- Correct / Incorrect message -->
+        </div>
+        <p id="explanation-text" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+          <!-- Explanation content -->
+        </p>
+        <button id="next-btn" onclick="nextQuestion()" class="w-full mt-2 py-3 bg-slate-800 text-white font-semibold text-sm rounded-xl hover:bg-slate-900 active:scale-[0.98] transition-all flex items-center justify-center space-x-1">
+          <span>다음 문제로</span>
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center space-y-4">
+        <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto text-3xl font-extrabold shadow-inner" id="result-badge">
+          🏆
+        </div>
+
+        <!-- Student Info Header in Result -->
+        <div class="bg-indigo-50 border border-indigo-100 py-3 px-4 rounded-xl">
+          <span class="text-xs text-indigo-500 font-bold block mb-0.5">퀴즈 평가 결과지</span>
+          <h2 class="text-lg font-bold text-indigo-950">
+            <span id="display-student-id" class="text-indigo-600">학번</span> 
+            <span id="display-student-name">이름</span> 학생
+          </h2>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl flex justify-around items-center border border-slate-100">
+          <div class="text-center">
+            <span class="block text-xs text-slate-400 font-medium">최종 점수</span>
+            <span class="text-2xl font-bold text-indigo-600"><span id="final-score">0</span> <span class="text-sm text-slate-500 font-normal">/ 100점</span></span>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="text-center">
+            <span class="block text-xs text-slate-400 font-medium">정답 개수</span>
+            <span class="text-2xl font-bold text-emerald-600"><span id="correct-count">0</span> <span class="text-sm text-slate-500 font-normal">/ 10개</span></span>
+          </div>
+        </div>
+
+        <button onclick="restartQuiz()" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow-md hover:bg-indigo-700 active:scale-[0.98] transition-all text-sm">
+          다시 풀기
+        </button>
+      </div>
+
+      <!-- Detail Review List -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+        <h3 class="font-bold text-slate-800 text-sm flex items-center">
+          <i class="fa-solid fa-list-check text-indigo-600 mr-2"></i> 문제별 정답 및 해설
+        </h3>
+        <div id="review-container" class="space-y-3">
+          <!-- Dynamic review items -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-100 bg-white">
+    중학교 영어 5과 문법 - so that / so ~ that 학습용
+  </footer>
+
+  <script>
+    const quizData = [
+      // 객관식 7개 (1~7)
+      {
+        id: 1,
+        type: "mcq",
+        badge: "객관식 1번",
+        question: "다음 중 밑줄 친 부분의 쓰임(의미)이 나머지와 <u class='underline-offset-4 decoration-indigo-500 decoration-2'>다른</u> 하나는?",
+        passage: "① She saved money <u>so that</u> she could buy a camera.\n② He spoke loudly <u>so that</u> everyone could hear him.\n③ The soup was <u>so</u> hot <u>that</u> I couldn't drink it.\n④ I opened the window <u>so that</u> fresh air could come in.\n⑤ Put on your coat <u>so that</u> you won't catch a cold.",
+        options: [
+          "① 번",
+          "② 번",
+          "③ 번",
+          "④ 번",
+          "⑤ 번"
+        ],
+        answer: 2, // 0-indexed (③번)
+        explanation: "③번은 '너무 ~해서 ...하다'라는 **결과**를 나타내는 「so + 형용사 + that」 구문입니다. (나머지는 모두 '~하기 위해서'를 나타내는 **목적**의 「so that」 구문입니다.)"
+      },
+      {
+        id: 2,
+        type: "mcq",
+        badge: "객관식 2번",
+        question: "우리말 뜻에 맞게 빈칸에 들어갈 알맞은 표현이 순서대로 짝지어진 것은?",
+        passage: "\"그녀는 건강을 유지할 수 있도록 매일 운동한다.\"\n→ She exercises every day _______ she _______ stay healthy.",
+        options: [
+          "so that — can",
+          "so that — could",
+          "so — that",
+          "so — could",
+          "such that — will"
+        ],
+        answer: 0,
+        explanation: "주절의 시제가 현재(exercises)이고 '~할 수 있도록'이라는 목적을 나타내므로 「so that + 주어 + can + 동사원형」이 올바릅니다."
+      },
+      {
+        id: 3,
+        type: "mcq",
+        badge: "객관식 3번",
+        question: "다음 문장의 빈칸에 들어갈 알맞은 조동사는?",
+        passage: "He studied hard so that he _______ pass the exam.",
+        options: [
+          "can",
+          "could",
+          "is",
+          "will",
+          "does"
+        ],
+        answer: 1,
+        explanation: "주절의 시제가 과거(studied)이므로 부사절의 조동사도 과거형인 **could**로 시제를 일치시켜야 합니다."
+      },
+      {
+        id: 4,
+        type: "mcq",
+        badge: "객관식 4번",
+        question: "다음 중 어법상 **어색한** 문장은?",
+        options: [
+          "The box was so heavy that I couldn't lift it.",
+          "He ran fast so that he could catch the train.",
+          "The test was so easy that everyone passed it.",
+          "She turned on the TV so that she can watch the news.",
+          "I took a taxi so that I would not be late."
+        ],
+        answer: 3,
+        explanation: "4번 문장에서 주절의 시제가 과거(turned on)이므로 so that 절의 조동사 can을 과거형 **could**로 바꾸어야 어법상 올바릅니다."
+      },
+      {
+        id: 5,
+        type: "mcq",
+        badge: "객관식 5번",
+        question: "두 문장을 한 문장으로 올바르게 연결한 것은?",
+        passage: "• The concert was very loud.\n• My ears were ringing for hours.",
+        options: [
+          "The concert was so loud so that my ears were ringing.",
+          "The concert was so loud that my ears were ringing for hours.",
+          "The concert was loud so that my ears are ringing.",
+          "The concert was so loud that my ears can ring.",
+          "The concert was that loud so my ears were ringing."
+        ],
+        answer: 1,
+        explanation: "'콘서트가 너무 시끄러워서 내 귀가 며칠 동안 울렸다'는 **결과**의 표현이므로 「so + 형용사(loud) + that + 주어 + 동사」 구문으로 연결합니다."
+      },
+      {
+        id: 6,
+        type: "mcq",
+        badge: "객관식 6번",
+        question: "다음 빈칸 (A), (B)에 공통으로 들어갈 단어는?",
+        passage: "• I wave at my sister ( A ) that she can find me.\n• The book was ( B ) interesting that I read it in one sitting.",
+        options: [
+          "too",
+          "very",
+          "so",
+          "such",
+          "that"
+        ],
+        answer: 2,
+        explanation: "(A)에는 목적의 「so that」, (B)에는 결과의 「so ~ that」 구문이 쓰이므로 공통으로 들어갈 단어는 **so**입니다."
+      },
+      {
+        id: 7,
+        type: "mcq",
+        badge: "객관식 7번",
+        question: "다음 문장의 밑줄 친 부분의 의미(쓰임)로 가장 알맞은 것은?",
+        passage: "Kate is working hard <u>so that she can finish the project on time</u>.",
+        options: [
+          "목적 (~하기 위해서 / ~할 수 있도록)",
+          "결과 (너무 ~해서 ...하다)",
+          "원인 (~해서 기쁘다)",
+          "조건 (만약 ~한다면)",
+          "양보 (비록 ~일지라도)"
+        ],
+        answer: 0,
+        explanation: "「so that + 주어 + can + 동사원형」은 '~하기 위해서, ~할 수 있도록'을 나타내는 **목적**의 부사절입니다."
+      },
+
+      // 서술형 / 단답형 3개 (8~10)
+      {
+        id: 8,
+        type: "short",
+        badge: "서술형 / 단답형 8번",
+        question: "우리말 뜻에 맞게 괄호 안의 단어들을 올바르게 배열하여 빈칸을 완성하시오.",
+        passage: "영문: The movie _______________ I forgot to have dinner.\n우리말: 영화가 너무 재미있어서 나는 저녁 먹는 것을 잊었다.\n(주어진 단어: fun / was / so / that)",
+        acceptableAnswers: ["was so fun that"],
+        displayAnswer: "was so fun that",
+        explanation: "정답: **was so fun that**\n「so + 형용사(fun) + that」 구문을 사용하여 '너무 재미있어서 ~하다'라는 결과를 완성합니다."
+      },
+      {
+        id: 9,
+        type: "short",
+        badge: "서술형 / 단답형 9번",
+        question: "우리말 뜻에 맞게 괄호 안의 단어들을 올바르게 배열하여 문장을 완성하시오.",
+        passage: "영문: They saved money _______________ buy a house.\n우리말: 그들은 집을 사기 위해서 돈을 모았다.\n(주어진 단어: so / that / could / they)",
+        acceptableAnswers: [
+          "so that they could",
+          "so that they would"
+        ],
+        displayAnswer: "so that they could",
+        explanation: "정답: **so that they could**\n주절의 시제가 과거(saved)이므로 so that 뒤에 주어(they)와 과거 조동사(could)를 써서 목적 표현을 완성합니다."
+      },
+      {
+        id: 10,
+        type: "short",
+        badge: "서술형 / 단답형 10번",
+        question: "우리말 뜻에 맞게 빈칸 (A)와 (B)에 들어갈 단어를 차례대로 적으시오. (쉼표 구분)",
+        passage: "영문: She was ( A ) tired ( B ) she went to bed early.\n우리말: 그녀는 너무 피곤해서 일찍 잠자리에 들었다.",
+        acceptableAnswers: [
+          "so, that",
+          "so,that",
+          "so that"
+        ],
+        displayAnswer: "so, that",
+        explanation: "정답: **so, that**\n'너무 ~해서 ...하다'라는 결과를 나타내는 「so + 형용사(tired) + that」 구문입니다."
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userAnswers = [];
+    let studentInfo = { id: "", name: "" };
+    let isQuestionAnswered = false; // 중복 제출 방지 플래그
+
+    function validateAndStart() {
+      const idInput = document.getElementById('student-id').value.trim();
+      const nameInput = document.getElementById('student-name').value.trim();
+
+      if (!idInput || !nameInput) {
+        alert("학번과 이름을 모두 입력해 주세요!");
+        return;
+      }
+
+      studentInfo.id = idInput;
+      studentInfo.name = nameInput;
+
+      startQuiz();
+    }
+
+    function startQuiz() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      currentQuestionIndex = 0;
+      score = 0;
+      userAnswers = [];
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isQuestionAnswered = false; // 제출 상태 초기화
+      const q = quizData[currentQuestionIndex];
+      
+      // Progress Update
+      document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+      document.getElementById('question-type-badge').innerText = q.badge;
+      const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      // Hide Explanation
+      document.getElementById('explanation-box').classList.add('hidden');
+
+      // Set Question Text & Passage
+      document.getElementById('question-text').innerHTML = `${currentQuestionIndex + 1}. ${q.question}`;
+      
+      const passageBox = document.getElementById('passage-box');
+      if (q.passage) {
+        passageBox.innerHTML = q.passage;
+        passageBox.classList.remove('hidden');
+      } else {
+        passageBox.classList.add('hidden');
+      }
+
+      // Container toggle
+      const mcqContainer = document.getElementById('mcq-options');
+      const shortContainer = document.getElementById('short-answer-container');
+
+      if (q.type === 'mcq') {
+        shortContainer.classList.add('hidden');
+        mcqContainer.classList.remove('hidden');
+        mcqContainer.innerHTML = '';
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 active:scale-[0.99] transition-all font-medium text-sm flex items-center justify-between text-slate-700 shadow-sm";
+          btn.innerHTML = `
+            <span>${opt}</span>
+            <i class="fa-regular fa-circle text-slate-300"></i>
+          `;
+          btn.onclick = () => selectMcqOption(idx);
+          mcqContainer.appendChild(btn);
+        });
+      } else {
+        mcqContainer.classList.add('hidden');
+        shortContainer.classList.remove('hidden');
+        const inputElem = document.getElementById('short-answer-input');
+        const submitBtn = document.getElementById('short-answer-btn');
+        
+        inputElem.value = '';
+        inputElem.disabled = false;
+        if(submitBtn) submitBtn.disabled = false;
+        inputElem.focus();
+      }
+    }
+
+    function selectMcqOption(selectedIndex) {
+      if (isQuestionAnswered) return;
+      isQuestionAnswered = true;
+
+      const q = quizData[currentQuestionIndex];
+      const isCorrect = (selectedIndex === q.answer);
+      
+      if (isCorrect) score += 10;
+
+      userAnswers.push({
+        questionId: q.id,
+        userAns: q.options[selectedIndex],
+        isCorrect: isCorrect,
+        correctDisplay: q.options[q.answer],
+        explanation: q.explanation
+      });
+
+      // Disable buttons and mark colors
+      const mcqContainer = document.getElementById('mcq-options');
+      const buttons = mcqContainer.querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-between shadow-sm";
+          btn.querySelector('i').className = "fa-solid fa-circle-check text-emerald-600";
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-medium text-sm flex items-center justify-between opacity-90";
+          btn.querySelector('i').className = "fa-solid fa-circle-xmark text-rose-500";
+        } else {
+          btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 text-sm flex items-center justify-between opacity-60";
+        }
+      });
+
+      showExplanation(isCorrect, q.explanation);
+    }
+
+    // 단답형 입력 텍스트 정규화 함수
+    function normalizeText(str) {
+      return str.toLowerCase()
+        .replace(/[.,?!]/g, '') // 문장부호 제거
+        .replace(/\s+/g, ' ')   // 다중 공백 단일화
+        .trim();
+    }
+
+    function submitShortAnswer() {
+      if (isQuestionAnswered) return;
+
+      const q = quizData[currentQuestionIndex];
+      const inputElem = document.getElementById('short-answer-input');
+      const submitBtn = document.getElementById('short-answer-btn');
+      const userRaw = inputElem.value.trim();
+
+      if (!userRaw) {
+        alert("정답을 입력해 주세요.");
+        return;
+      }
+
+      isQuestionAnswered = true;
+      inputElem.disabled = true;
+      if (submitBtn) submitBtn.disabled = true;
+
+      // 정답 채점 로직 (문장 부호 및 공백 정규화 후 비교)
+      const cleanUser = normalizeText(userRaw);
+      const isCorrect = q.acceptableAnswers.some(ans => normalizeText(ans) === cleanUser);
+
+      if (isCorrect) score += 10;
+
+      userAnswers.push({
+        questionId: q.id,
+        userAns: userRaw,
+        isCorrect: isCorrect,
+        correctDisplay: q.displayAnswer,
+        explanation: q.explanation
+      });
+
+      showExplanation(isCorrect, q.explanation);
+    }
+
+    function showExplanation(isCorrect, explanationText) {
+      const box = document.getElementById('explanation-box');
+      const header = document.getElementById('feedback-header');
+      const text = document.getElementById('explanation-text');
+
+      if (isCorrect) {
+        header.className = "flex items-center font-bold text-sm text-emerald-600";
+        header.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> 정답입니다! (+10점)`;
+      } else {
+        header.className = "flex items-center font-bold text-sm text-rose-600";
+        header.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> 아쉽네요! 오답입니다.`;
+      }
+
+      text.innerHTML = explanationText.replace(/\n/g, '<br>');
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      // 학번/이름 표시
+      document.getElementById('display-student-id').innerText = studentInfo.id;
+      document.getElementById('display-student-name').innerText = studentInfo.name;
+
+      const finalScoreElem = document.getElementById('final-score');
+      const correctCountElem = document.getElementById('correct-count');
+      const resultBadge = document.getElementById('result-badge');
+
+      finalScoreElem.innerText = score;
+      const correctNum = Math.floor(score / 10);
+      correctCountElem.innerText = correctNum;
+
+      if (score >= 90) {
+        resultBadge.innerHTML = '👑';
+        resultBadge.className = 'w-20 h-20 rounded-full flex items-center justify-center mx-auto text-4xl bg-amber-100 text-amber-600 shadow-inner';
+      } else if (score >= 70) {
+        resultBadge.innerHTML = '👏';
+        resultBadge.className = 'w-20 h-20 rounded-full flex items-center justify-center mx-auto text-4xl bg-indigo-100 text-indigo-600 shadow-inner';
+      } else {
+        resultBadge.innerHTML = '📚';
+        resultBadge.className = 'w-20 h-20 rounded-full flex items-center justify-center mx-auto text-4xl bg-slate-100 text-slate-600 shadow-inner';
+      }
+
+      // 문제별 리뷰 생성
+      const reviewContainer = document.getElementById('review-container');
+      reviewContainer.innerHTML = '';
+
+      userAnswers.forEach((ans, index) => {
+        const item = document.createElement('div');
+        item.className = `p-3.5 rounded-xl border text-xs leading-relaxed ${ans.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'}`;
+        
+        item.innerHTML = `
+          <div class="flex justify-between items-center font-bold mb-1">
+            <span class="${ans.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${index + 1}번 문제 ${ans.isCorrect ? '✓ 정답' : '✗ 오답'}</span>
+          </div>
+          <p class="text-slate-600 mb-1"><strong>내가 쓴 답:</strong> ${ans.userAns || '(미입력)'}</p>
+          ${!ans.isCorrect ? `<p class="text-indigo-700 font-semibold mb-1"><strong>정답:</strong> ${ans.correctDisplay}</p>` : ''}
+          <p class="text-slate-500 bg-white p-2 rounded border border-slate-100 mt-1">${ans.explanation}</p>
+        `;
+        reviewContainer.appendChild(item);
+      });
+    }
+
+    function restartQuiz() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
